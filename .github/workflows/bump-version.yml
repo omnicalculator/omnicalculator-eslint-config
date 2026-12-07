@@ -31,18 +31,18 @@ jobs:
           echo "bump=$1" >> "$GITHUB_OUTPUT"
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The current tip of main, not the merge commit, so a re-run bumps whatever main is now.
           ref: main
           token: ${{ secrets.ACCOUNT_WITH_FORCE_PUSH_PERMISSION_TOKEN }}
       - name: Install pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
+      # No pnpm cache: this job installs nothing, and saving an empty cache fails the job.
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: package.json
-          cache: 'pnpm'
       - name: Git config
         run: |
           git config --global user.email "$GIT_EMAIL"
