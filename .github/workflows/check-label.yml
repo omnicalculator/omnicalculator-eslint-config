@@ -3,14 +3,28 @@ on:
   pull_request:
     branches:
       - main
-    types: [labeled, unlabeled, synchronize]
+    types: [opened, reopened, labeled, unlabeled, synchronize]
 jobs:
   check-labels:
+    # This job name is the required status check on main. Don't rename it.
     name: 'Check PR Labels'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
     steps:
+      # A label added with GITHUB_TOKEN doesn't start a new workflow run,
+      # so the default label and the check have to share this job.
+      - name: Add default version label
+        if: >-
+          github.event.action == 'opened' &&
+          !contains(github.event.pull_request.labels.*.name, 'major') &&
+          !contains(github.event.pull_request.labels.*.name, 'minor') &&
+          !contains(github.event.pull_request.labels.*.name, 'patch')
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" -f 'labels[]=minor' --silent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+      # Reads the labels through the API, so it sees the one added above.
       - uses: mheap/github-action-required-labels@v5
         with:
           mode: exactly

@@ -7,7 +7,7 @@ argument-hint: (no args)
 
 # PR prep
 
-Run the gauntlet before opening a PR. This repo has no pre-commit hook and no tests, and CI's `pnpm lint` only exercises `.js`/`.cjs` files. A PR can go green here and still break lint in every consumer. PRs also go wrong on a missing or wrong version label, which nothing enforces at merge. This skill closes those gaps locally before `gh pr create`.
+Run the gauntlet before opening a PR. This repo has no pre-commit hook and no tests, and CI's `pnpm lint` only exercises `.js`/`.cjs` files. A PR can go green here and still break lint in every consumer. PRs also go wrong on a wrong version label: CI adds `minor` by default and only checks that there's exactly one. This skill closes those gaps locally before `gh pr create`.
 
 ## Step 1 — branch sanity
 
@@ -47,7 +47,7 @@ Also check, without running anything:
 - **Version untouched.** `git diff main...HEAD -- package.json` must not change `"version"`. CI bumps it after merge from the label.
 - **Lockfile.** If `pnpm-lock.yaml` changed but no dependency in `package.json` did, flag it.
 - **Runtime requires.** Every `require()` added to a shipped file must resolve to a package in `dependencies` or `peerDependencies`, or to a relative path.
-- **Versions in step.** If `engines` changed, the `node-version` in every workflow under `.github/workflows/` and README's Development section must change with it.
+- **Versions in step.** The workflows read Node from `engines` (`node-version-file: package.json`), so no workflow may hard-code `node-version`. If `engines` changed, README's Development section must change with it.
 
 ## Step 4 — version label and PR description draft
 
@@ -57,7 +57,7 @@ Once all checks pass, pick the **version label**, using root `CLAUDE.md` → Ver
 - `minor`: a new rule, a rule raised to `ERROR`, or tightened options
 - `patch`: no change to lint results (CI, tooling, docs)
 
-Give the label with a one-clause reason. Remind the user that the label must be set by hand: the default-label workflow never fires.
+Give the label with a one-clause reason. CI adds `minor` to a PR that opens without a version label, so remind the user to change it when `major` or `patch` is right.
 
 Then draft a PR title and body. Pull from the commit log and the JIRA key — fetch the ticket with `mcp__atlassian__getJiraIssue` (`cloudId` `860200a1-cafe-42f3-bb94-55738316c154`) so the summary describes the intended outcome rather than paraphrasing the diff. Continue without it if the fetch fails.
 

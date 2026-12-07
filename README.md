@@ -43,6 +43,35 @@ module.exports = [
 
 ```
 
+### Entry points
+These are the only paths you should `require`. Every other file in the package is internal. The path and shape of each entry point change only in a major release.
+
+- `omnicalculator-eslint-config`: the flat config array shown above.
+- `omnicalculator-eslint-config/configs/mainConfig/noRestrictedImportsRule.cjs`: our `no-restricted-imports` entry, shaped `[severity, { paths }]`. A `no-restricted-imports` setting in your own config replaces ours. Spread our `paths` into yours to keep them:
+
+```js
+// eslint.config.js
+const omniCalculatorEslintConfig = require('omnicalculator-eslint-config');
+const omniNoRestrictedImports = require('omnicalculator-eslint-config/configs/mainConfig/noRestrictedImportsRule.cjs');
+
+module.exports = [
+  ...omniCalculatorEslintConfig,
+  {
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...omniNoRestrictedImports[1].paths,
+            { name: 'lodash', message: 'Import from lodash-es instead.' },
+          ],
+        },
+      ],
+    },
+  },
+];
+```
+
 ### Custom rules
 We provide the following custom rules that can be configured with eslint options.
 
@@ -66,8 +95,10 @@ Options:
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) — version ^22.14.0
-- [pnpm](https://pnpm.io/) — version ^10.5.0
+- [Node.js](https://nodejs.org) — version ^22.18.0
+- [pnpm](https://pnpm.io/) — version ^10.15.0
+
+These match `engines` in `package.json`, which the GitHub workflows also read their Node version from. Change them together.
 
 
 ### Install
@@ -85,9 +116,9 @@ Once you installed depedencies you are good to start development, no other actio
 
 ## Version update
 
-- Open PR.
-- Set the **label** with the version update, you need to apply: ```major```,  ```minor``` or  ```patch```.
-- After merging the PR to the main, the version should be updated automatically according to the label.
+- Open a PR. If it has no version label, it gets ```minor``` automatically.
+- Change the **label** to ```major``` or ```patch``` if that fits better. The `Check PR Labels` check requires exactly one of ```major```, ```minor``` or ```patch```.
+- After the PR is merged, the Bump Version workflow bumps `version` in `package.json` according to the label, then pushes the version commit and a `vX.Y.Z` tag to `main`. If `main` moved while the workflow ran, the push is rejected and the job fails instead of overwriting it. Re-run the job.
 
 
 ## Publication
