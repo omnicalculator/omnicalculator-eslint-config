@@ -1,0 +1,17 @@
+# This file replaces .gitignore when npm/pnpm packs the package (there's no
+# "files" field in package.json), so it also repeats the local-only entries
+# that matter. publish.yml packs a clean checkout, so tracked files are what count.
+
+# Claude Code setup for working on this repo. Never ship it: Claude would load it
+# as instructions in consumer repos when it reads the package in node_modules.
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# Local-only files (from .gitignore)
+.env
+.env.*
+*.log
+*.tgz
+.eslintcache
+coverage/
