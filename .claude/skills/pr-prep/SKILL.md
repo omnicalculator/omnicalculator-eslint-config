@@ -1,5 +1,5 @@
 ---
-description: Pre-PR checklist for the current branch. Runs `pnpm lint` (the only CI check), checks the TS/TSX/test overrides CI never exercises, checks package contents and that `version` wasn't touched, verifies a JIRA key is present in the branch name, picks the version label, and suggests a PR title and body. Does NOT push, label or open the PR — that stays manual. Invoke before running `gh pr create`.
+description: Pre-PR checklist for the current branch. Runs `pnpm lint` (the only code check in CI), checks the TS/TSX/test overrides CI never exercises, checks package contents and that `version` wasn't touched, verifies a JIRA key is present in the branch name, picks the version label, and suggests a PR title and body. Does NOT push, label or open the PR — that stays manual. Invoke before running `gh pr create`.
 disable-model-invocation: true
 allowed-tools: Bash(git diff:*) Bash(git log:*) Bash(git status:*) Bash(git branch:*) Bash(gh pr view:*) Bash(gh pr list:*) Read Grep Glob mcp__atlassian__getJiraIssue
 argument-hint: (no args)
