@@ -6,6 +6,7 @@ This is eslint configuration meant to be used across different projects and/or r
 
 ### Prerequisites
 - [eslint](https://www.npmjs.com/package/eslint) — version 9.x must be installed in your projext.
+- [Node.js](https://nodejs.org) — version ^26.14.0 (`engines` in `package.json`). On older Node, installing this package prints an "Unsupported engine" warning, and fails where `engine-strict` is on.
 
 ### Installation
 Simply install omnicalculator-eslint-config with your favorite package manager as **development dependency**
@@ -95,7 +96,7 @@ Options:
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) — version ^22.18.0
+- [Node.js](https://nodejs.org) — version ^26.14.0
 - [pnpm](https://pnpm.io/) — version ^10.15.0
 
 These match `engines` in `package.json`, which the GitHub workflows also read their Node version from. Change them together.

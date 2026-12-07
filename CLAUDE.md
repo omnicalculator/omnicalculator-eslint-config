@@ -4,7 +4,7 @@ The shared ESLint 9 flat config for Omni Calculator, published to npm as `omnica
 
 ## Quick start
 
-- Node `^22.18.0` and pnpm `^10.15.0` (`engines` in `package.json`; the workflows read Node from there). pnpm is pinned through `packageManager`. There's no `.nvmrc`
+- Node `^26.14.0` and pnpm `^10.15.0` (`engines` in `package.json`; the workflows read Node from there). pnpm is pinned through `packageManager`. There's no `.nvmrc`
 - Install: `pnpm install`
 - Lint: `pnpm lint` (`eslint '**/*.{js,cjs}'`, using this repo's own config through `eslint.config.cjs`). It's the only code check in CI (`.github/workflows/lint.yml`)
 - There's no build, no typecheck and no test suite. The published files are the source
