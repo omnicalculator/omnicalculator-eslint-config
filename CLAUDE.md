@@ -4,9 +4,9 @@ The shared ESLint 9 flat config for Omni Calculator, published to npm as `omnica
 
 ## Quick start
 
-- Node `^22.18.0` and pnpm `^10.15.0` (`engines` in `package.json`). pnpm is pinned through `packageManager`. There's no `.nvmrc`
+- Node `^22.18.0` and pnpm `^10.15.0` (`engines` in `package.json`; the workflows read Node from there). pnpm is pinned through `packageManager`. There's no `.nvmrc`
 - Install: `pnpm install`
-- Lint: `pnpm lint` (`eslint '**/*.{js,cjs}'`, using this repo's own config through `eslint.config.cjs`). It's the only CI check (`.github/workflows/lint.yml`)
+- Lint: `pnpm lint` (`eslint '**/*.{js,cjs}'`, using this repo's own config through `eslint.config.cjs`). It's the only code check in CI (`.github/workflows/lint.yml`)
 - There's no build, no typecheck and no test suite. The published files are the source
 - Releasing: merge a PR that has a version label → CI bumps `version` and tags `main` → a person creates a GitHub release for that tag → CI publishes to npm (see **Versioning and releases**)
 
@@ -32,7 +32,6 @@ consts/common.cjs         OFF / WARN / ERROR
 consts/pathPatterns.cjs   global ignores (ESLINT_IGNORED_PATHS) and TEST_FILES_PATTERNS
 plugins/eslint-plugin-omnicalculator/   in-house rules, registered as `omnicalculator`
 .github/workflows/        lint on PR, version-label check, version bump on merge, publish on release
-echo                      not read by any code (an old copy of the ignore list); it is published with the package
 ```
 
 High blast radius: everything ships to every consumer, but these most of all:
@@ -69,7 +68,7 @@ High blast radius: everything ships to every consumer, but these most of all:
 
 ## Versioning and releases
 
-- `check-label.yml` requires exactly one of `major`, `minor`, `patch` on the PR. On merge, `bump-version.yml` runs `pnpm version <label>` and pushes the version commit and tag to `main`. Publishing is manual: someone creates a GitHub release for that tag, and `publish.yml` lints and runs `pnpm publish`
+- `check-label.yml` adds `minor` when a PR opens without a version label, and its `Check PR Labels` job fails unless the PR has exactly one of `major`, `minor`, `patch`. On merge, `bump-version.yml` runs `pnpm version <label>` and pushes the version commit and tag to `main`. Publishing is manual: someone creates a GitHub release for that tag, and `publish.yml` lints and runs `pnpm publish`
 - Team practice for the label so far:
   - `major`: consumers have to act. Examples: the Prettier upgrade (3.0.0), merging the web-v2 config in, a raised peer range, a removed or renamed file
   - `minor`: a new rule or tightened options (`nullish-utils`, `no-restricted-properties`, `default-case`)
@@ -87,13 +86,14 @@ There are no automated tests. `pnpm lint` only proves that the config loads and 
 
 ## Gotchas
 
-- **File paths are public API.** There's no `exports` field, so consumers can `require` any file, and the monorepo does: `require('omnicalculator-eslint-config/configs/mainConfig/noRestrictedImportsRule.cjs')`. Renaming or moving a file under `configs/`, `consts/` or `plugins/` is a `major` change
+- **File paths are public API.** README's "Entry points" documents two: the package root and `configs/mainConfig/noRestrictedImportsRule.cjs`. The monorepo requires the second one and reads `[1].paths`. Every other file is documented as internal, but with no `exports` field nothing stops a consumer from requiring it. Renaming or moving a file under `configs/`, `consts/` or `plugins/` is still a `major` change
 - **`pnpm lint` only exercises `.js`/`.cjs` files.** The TS, TSX, `.d.ts`, test, e2e and worker overrides never run in CI. A misspelled rule or an unregistered plugin in one of those objects passes CI here and breaks lint in every consumer. Check them with `--print-config` on a path they match
-- **Set the version label yourself.** `set-default-label.yml` is meant to add `minor` when none is set, but it never fires: its `if` reads `needs.check_labels`, and the job id is `check-labels`. Nothing stops a PR from merging without a label, and then it isn't bumped: #34 (DEV-51) went in that way, so `main` still says 3.0.1 and npm's latest is 3.0.1 without it
-- **Bump Version force-pushes `main`** (`git push origin main --follow-tags --force`). Merge one PR at a time and let that job finish before the next merge, or its push can overwrite a merge that landed in between. Pull `main` after a merge: it gains a version commit
-- **Node versions have drifted.** `engines` says `^22.18.0`, the workflows set `node-version: 22.14`, and README's Development section says `^22.14.0` / pnpm `^10.5.0`. pnpm only warns when Node doesn't match `engines`, so nothing catches the drift. When you change the requirement, change all of them together
+- **The default label is `minor`.** A PR that opens without a version label gets `minor` automatically. Change it when `major` or `patch` fits better. If a PR is merged without exactly one version label anyway (an admin can bypass the check), Bump Version fails and the version isn't bumped
+- **Bump Version pushes without `--force`.** It checks out the current tip of `main` (`ref: main`), and runs one at a time (`concurrency: bump-version`). If `main` moved during the run, the push is rejected and the job fails; re-run it. GitHub keeps only one waiting run per group, so a third merge in quick succession cancels the waiting one, which then needs a manual re-run. Merge one PR at a time anyway, and pull `main` after a merge: it gains a version commit
+- **Bump Version's push token** is the `ACCOUNT_WITH_FORCE_PUSH_PERMISSION_TOKEN` secret: a GitHub fine-grained token (Contents: Read and write on this repo only). It belongs to an account that is allowed to push to `main` past the PR requirement, in both the "require lint" ruleset and the classic branch protection. If the checkout step fails with `could not read Username for 'https://github.com'`, the token has expired or been revoked
+- **The Node version lives in `engines`.** The workflows read it with `node-version-file: package.json`. README's Development section repeats Node and pnpm by hand, so change it together with `engines`. pnpm only warns when Node doesn't match `engines`
 - **`.prettierrc` sets `parser: babel-ts` for every file.** Don't run Prettier on Markdown, JSON or YAML here: it would parse them as TypeScript
-- **There's no `files` field.** The package is every tracked file except what `.npmignore` excludes, and `.npmignore` replaces `.gitignore` for packing. It excludes `.claude/` and `CLAUDE*.md`, so Claude doesn't load this repo's instructions when it reads the package in a consumer's `node_modules`. Check the contents with `npm pack --dry-run` after adding, moving or removing files
+- **There's no `files` field.** The package is every tracked file except what `.npmignore` excludes, and `.npmignore` replaces `.gitignore` for packing. It excludes `.claude/`, `CLAUDE.md` and `CLAUDE.local.md`, so Claude doesn't load this repo's instructions when it reads the package in a consumer's `node_modules`. Check the contents with `npm pack --dry-run` after adding, moving or removing files
 - **`TEST_FILES_PATTERNS` matches every `*.js` and `*.jsx` file**, not only tests, so `generalTestFilesConfig` applies to all of them. `jsFilesConfig` also parses `**/*.js` as ES5 scripts
 - **`nullish-utils`** defaults its import path to the monorepo's `@omnicalculator/shared/src/utils`. Other consumers set `utilsImportPath`. Its autofix only runs in files that use ES modules and already have at least one `import`. Otherwise it reports the problem without a fix
 

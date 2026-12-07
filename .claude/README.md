@@ -38,7 +38,7 @@ A release of this package lands in every Omni repo's lint. Versions are bumped b
 | `Bash(pnpm version:*)`, `Bash(npm version:*)` | Bumping `version` and creating the tag locally. `bump-version.yml` does that after merge |
 | `Bash(gh release create:*)` (+ `edit`, `delete`) | Creating a release, which triggers `publish.yml` → `pnpm publish` |
 | `Bash(pnpm publish:*)`, `Bash(npm publish:*)`, `npm unpublish`/`deprecate`/`dist-tag add`/`dist-tag rm` | Publishing from a laptop, or changing what consumers resolve |
-| `Bash(gh workflow run:*)` | Manually dispatching a workflow that holds the force-push or npm token |
+| `Bash(gh workflow run:*)` | Manually dispatching a workflow that holds the `main` push token or the npm token |
 | `Read(~/.npmrc)` | npm auth tokens |
 
 ### Reviews are read-only
