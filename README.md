@@ -97,7 +97,7 @@ Options:
 ### Prerequisites
 
 - [Node.js](https://nodejs.org) — version ^26.14.0
-- [pnpm](https://pnpm.io/) — version ^10.15.0
+- [pnpm](https://pnpm.io/) — version ^12.16.1
 
 These match `engines` in `package.json`, which the GitHub workflows also read their Node version from. Change them together.
 
