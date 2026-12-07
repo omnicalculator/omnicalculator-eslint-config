@@ -5,7 +5,7 @@ This is eslint configuration meant to be used across different projects and/or r
 ## Usage
 
 ### Prerequisites
-- [eslint](https://www.npmjs.com/package/eslint) — version 9.x must be installed in your projext.
+- [eslint](https://www.npmjs.com/package/eslint) — version 10.x must be installed in your project.
 - [Node.js](https://nodejs.org) — version ^26.14.0 (`engines` in `package.json`). On older Node, installing this package prints an "Unsupported engine" warning, and fails where `engine-strict` is on.
 
 ### Installation
