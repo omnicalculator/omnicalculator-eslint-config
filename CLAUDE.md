@@ -1,10 +1,10 @@
 # omnicalculator-eslint-config
 
-The shared ESLint 9 flat config for Omni Calculator, published to npm as `omnicalculator-eslint-config`. The `omnicalculator` monorepo and the satellite projects install it as a dev dependency, so every change here ends up in every Omni repo's lint. The GitHub repo and the npm package are both **public**.
+The shared ESLint 10 flat config for Omni Calculator, published to npm as `omnicalculator-eslint-config`. The `omnicalculator` monorepo and the satellite projects install it as a dev dependency, so every change here ends up in every Omni repo's lint. The GitHub repo and the npm package are both **public**.
 
 ## Quick start
 
-- Node `^26.14.0` and pnpm `^10.15.0` (`engines` in `package.json`; the workflows read Node from there). pnpm is pinned through `packageManager`. There's no `.nvmrc`
+- Node `^26.14.0` and pnpm `^12.16.1` (`engines` in `package.json`; the workflows read Node from there). pnpm is pinned through `packageManager`. There's no `.nvmrc`
 - Install: `pnpm install`
 - Lint: `pnpm lint` (`eslint '**/*.{js,cjs}'`, using this repo's own config through `eslint.config.cjs`). It's the only code check in CI (`.github/workflows/lint.yml`)
 - There's no build, no typecheck and no test suite. The published files are the source
@@ -12,9 +12,9 @@ The shared ESLint 9 flat config for Omni Calculator, published to npm as `omnica
 
 ## Tech stack
 
-- ESLint 9 flat config, written in CommonJS (`.cjs`). `eslint` is a peer dependency (`^9.9.1`)
-- Legacy eslintrc-style presets load through `FlatCompat` + `fixupConfigRules` (`configs/baseConfigs.cjs`): `eslint:recommended`, `react/recommended`, `@typescript-eslint/recommended`, `prettier/recommended`, `import/typescript`, `testing-library/react`
-- Plugins registered in `configs/mainConfig/plugins.cjs`. Older ones are wrapped with `fixupPluginRules`. Main versions: typescript-eslint 8, react 7, react-hooks 4, unicorn 55, import 2, testing-library 6, eslint-plugin-prettier 5.2.3 (exact pin), eslint-config-prettier 10
+- ESLint 10 flat config, written in CommonJS (`.cjs`). `eslint` is a peer dependency (`^10.0.0`)
+- Legacy eslintrc-style presets load through `FlatCompat` + `fixupConfigRules` (`configs/baseConfigs.cjs`): `eslint:recommended`, `react/recommended`, `@typescript-eslint/recommended`, `prettier/recommended`, `import/typescript`, `testing-library/react`. `FlatCompat` needs `@eslint/eslintrc` 3.3.7 or later: older versions reject the `name` key in `@eslint/js` 10's recommended config
+- Plugins registered in `configs/mainConfig/plugins.cjs`. Plugins that call context methods ESLint 10 removed (`context.getSourceCode()` and friends) are wrapped with `fixupPluginRules`, e.g. `typescript-sort-keys` (last released for ESLint 8). Main versions: typescript-eslint 8, react 7, react-hooks 7 (only `rules-of-hooks` and `exhaustive-deps`, no preset), unicorn 55, import 2, testing-library 7, eslint-plugin-prettier 5.2.3 (exact pin), eslint-config-prettier 10
 - `eslint-plugin-react` gets a hard-coded `settings.react.version: '18.2.0'` in `mainConfig.cjs`
 - One in-house plugin, `omnicalculator`, with one fixable rule: `nullish-utils` (`plugins/eslint-plugin-omnicalculator/`)
 

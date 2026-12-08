@@ -16,7 +16,8 @@ module.exports = {
   '@typescript-eslint': fixupPluginRules(typescriptEslintEslintPlugin),
   'no-only-tests': noOnlyTestsPlugin,
   'react-hooks': fixupPluginRules(reactHooksPlugin),
-  'typescript-sort-keys': typescriptSortKeysPlugin,
+  // Last released for ESLint 8: its rules call context.getSourceCode(), which ESLint 10 removed
+  'typescript-sort-keys': fixupPluginRules(typescriptSortKeysPlugin),
   'simple-import-sort': simpleImportSortPlugin,
   unicorn: unicornPlugin,
   import: importPlugin,
